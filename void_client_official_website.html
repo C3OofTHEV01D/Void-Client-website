@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Void Client — Pure Performance. Zero Bloat.</title>
+  <meta name="description" content="Void Client is a high-performance Minecraft client and custom launcher featuring massive FPS boosts, native Iris shaders, 3D cosmetics, and a visual HUD editor." />
+  <meta name="theme-color" content="#07070c" />
+
+  <!-- Google Fonts: Poppins & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: {
+              bg: '#07070c',
+              surface: '#0d0d16',
+              accent: '#8b5cf6',
+              accentLight: '#a855f7',
+              accentDark: '#7c3aed',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'spin-slow': 'spin 24s linear infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Dark Void Styling */
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #07070c;
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Liquid Glass Surfaces */
+    .liquid-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .liquid-glass-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.04) 0%, rgba(139, 92, 246, 0.02) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+
+    .liquid-glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(168, 85, 247, 0.38);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.065) 0%, rgba(139, 92, 246, 0.06) 100%);
+      box-shadow: 0 20px 40px -15px rgba(124, 58, 237, 0.28), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Primary Glowing Button */
+    .btn-void-primary {
+      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 50%, #6d28d9 100%);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-void-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 38px rgba(168, 85, 247, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      filter: brightness(1.07);
+    }
+
+    .btn-void-primary:active {
+      transform: translateY(0px);
+    }
+
+    /* Ambient Background Grid & Radial Vortex */
+    .void-grid-bg {
+      background-size: 48px 48px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse 75% 55% at 50% 18%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 18%, #000 35%, transparent 100%);
+    }
+
+    /* Subtle text gradient */
+    .text-gradient-void {
+      background: linear-gradient(135deg, #ffffff 15%, #e9d5ff 55%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07070c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(168, 85, 247, 0.6);
+    }
+
+    /* FAQ Accordion Transition */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .faq-item.active .faq-content {
+      grid-template-rows: 1fr;
+    }
+    .faq-inner {
+      overflow: hidden;
+    }
+    .faq-item.active .faq-chevron {
+      transform: rotate(180deg);
+      color: #a855f7;
+    }
+  </style>
+</head>
+<body class="selection:bg-purple-500/30 selection:text-purple-200">
+
+  <!-- Ambient Top Background Glow & Grid -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-48 left-1/2 -translate-x-1/2 w-[920px] h-[520px] rounded-full bg-purple-600/20 blur-[140px] animate-pulse-slow"></div>
+    <div class="absolute top-32 left-1/2 -translate-x-1/2 w-[540px] h-[340px] rounded-full bg-violet-500/15 blur-[100px]"></div>
+    <div class="absolute inset-0 void-grid-bg"></div>
+  </div>
+
+  <!-- Sticky Glass Navbar -->
+  <header class="sticky top-0 z-50 px-4 sm:px-6 pt-4">
+    <nav class="max-w-6xl mx-auto liquid-glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none">
+        <div class="relative w-9 h-9 flex items-center justify-center rounded-xl bg-purple-500/10 border border-purple-400/25 group-hover:border-purple-400/50 transition-colors">
+          <!-- Custom Inline SVG Digital Vortex / Void Emblem -->
+          <svg class="w-6 h-6 transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="voidVortexGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="55%" stop-color="#C084FC" />
+                <stop offset="100%" stop-color="#7C3AED" />
+              </linearGradient>
+            </defs>
+            <path d="M18 3C26.2843 3 33 9.71573 33 18C33 21.856 31.545 25.3718 29.154 28.031" stroke="url(#voidVortexGrad)" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M18 33C9.71573 33 3 26.2843 3 18C3 14.144 4.45501 10.6282 6.84603 7.969" stroke="url(#voidVortexGrad)" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M18 8.5C23.2467 8.5 27.5 12.7533 27.5 18C27.5 23.2467 23.2467 27.5 18 27.5C12.7533 27.5 8.5 23.2467 8.5 18" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="18" cy="18" r="3.2" fill="#A855F7"/>
+            <circle cx="18" cy="18" r="1.4" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <span class="font-bold tracking-wider text-base sm:text-lg text-white">
+          VOID <span class="text-purple-400">CLIENT</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-400">
+        <a href="#features" class="hover:text-white transition-colors">Features</a>
+        <a href="#launcher" class="hover:text-white transition-colors">Launcher</a>
+        <a href="#showcase" class="hover:text-white transition-colors">HUD Preview</a>
+        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Discord Icon Button -->
+        <a href="https://discord.gg/5KBxneTA3" target="_blank" rel="noopener noreferrer" aria-label="Join Void Client Discord"
+           class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-purple-500/20 border border-white/[0.08] hover:border-purple-400/40 text-zinc-300 hover:text-white transition-all">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
+          </svg>
+        </a>
+
+        <!-- Compact Pill Download CTA -->
+        <a href="https://github.com/C3OofTHEV01D/Void-Client/releases/latest" data-download-link
+           class="btn-void-primary rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-white flex items-center gap-2">
+          <span>Download</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+          </svg>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10">
+
+    <!-- HERO SECTION -->
+    <section class="pt-14 sm:pt-20 pb-20 px-4 sm:px-6 max-w-6xl mx-auto text-center">
+      <!-- Dynamic GitHub Release Pill Badge -->
+      <div class="inline-flex items-center gap-2.5 liquid-glass rounded-full px-4 py-1.5 mb-7 border border-purple-400/25">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-purple-500"></span>
+        </span>
+        <span id="release-badge-text" class="font-mono text-xs sm:text-sm text-zinc-200 tracking-tight">
+          Latest Release • Fetching from GitHub...
+        </span>
+      </div>
+
+      <!-- Bold Headline -->
+      <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] max-w-4xl mx-auto mb-6 text-gradient-void">
+        Pure Performance.<br class="hidden sm:inline" /> Zero Bloat.
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="text-zinc-400 text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed mb-9 font-normal">
+        Engineered for competitive Minecraft. Experience unlocked frame rates, native Iris shader support, 3D wearable cosmetics, and seamless updates powered by the custom Void Launcher.
+      </p>
+
+      <!-- Primary & Secondary CTA Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-4">
+        <a id="primary-download-btn" href="https://github.com/C3OofTHEV01D/Void-Client/releases/latest" data-download-link
+           class="btn-void-primary w-full sm:w-auto rounded-2xl px-7 py-4 text-base font-semibold text-white flex items-center justify-center gap-3">
+          <!-- Windows Icon -->
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/>
+          </svg>
+          <span>Download Void Launcher</span>
+          <span id="btn-version-tag" class="font-mono text-xs bg-white/15 border border-white/20 px-2.5 py-0.5 rounded-lg">
+            Latest
+          </span>
+        </a>
+
+        <a href="https://discord.gg/5KBxneTA3" target="_blank" rel="noopener noreferrer"
+           class="liquid-glass hover:bg-white/[0.07] hover:border-purple-400/40 w-full sm:w-auto rounded-2xl px-7 py-4 text-base font-semibold text-zinc-100 flex items-center justify-center gap-3 transition-all">
+          <svg class="w-5 h-5 text-purple-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
+          </svg>
+          <span>Join Discord</span>
+        </a>
+      </div>
+
+      <!-- Dynamic Release Metadata Subtitle -->
+      <p id="release-meta-info" class="font-mono text-xs text-zinc-500 mb-14">
+        Windows 10/11 (64-bit) • Auto-Java 21 Provisioning • Direct GitHub Release
+      </p>
+
+      <!-- HERO UI MOCKUP PREVIEW (Void Launcher & Client Window) -->
+      <div id="launcher" class="max-w-5xl mx-auto text-left">
+        <div class="liquid-glass rounded-3xl p-2 sm:p-3 border border-white/10 shadow-[0_25px_80px_-15px_rgba(124,58,237,0.32)]">
+          <!-- Window Top Titlebar -->
+          <div class="bg-[#0b0b13]/90 rounded-2xl overflow-hidden border border-white/[0.06]">
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/[0.06] bg-white/[0.015]">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+                <span class="ml-3 font-mono text-xs text-zinc-400 hidden sm:inline">Void Launcher — Official Build</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-md">
+                  Java 21.0.5 Ready
+                </span>
+                <div class="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-full px-3 py-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span class="text-xs font-medium text-zinc-200">VoidPlayer</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Launcher Interior Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[380px]">
+              <!-- Left Sidebar Navigation -->
+              <div class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-white/[0.06] p-4 flex lg:flex-col justify-between gap-2 bg-white/[0.01]">
+                <div class="flex lg:flex-col gap-1.5 overflow-x-auto w-full">
+                  <button type="button" onclick="switchLauncherTab('home', this)" class="launcher-tab active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-purple-500/20 text-white border border-purple-400/30 whitespace-nowrap">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Play</span>
+                  </button>
+                  <button type="button" onclick="switchLauncherTab('cosmetics', this)" class="launcher-tab flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-transparent whitespace-nowrap transition-colors">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                    <span>3D Cosmetics</span>
+                  </button>
+                  <button type="button" onclick="switchLauncherTab('settings', this)" class="launcher-tab flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-transparent whitespace-nowrap transition-colors">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>RAM & JVM</span>
+                  </button>
+                </div>
+
+                <div class="hidden lg:block p-3 rounded-xl bg-purple-500/10 border border-purple-500/20">
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-purple-300 mb-1">Auto-Updater</div>
+                  <div class="text-xs text-zinc-400">Synced with GitHub Releases</div>
+                </div>
+              </div>
+
+              <!-- Center / Right Dynamic Launcher Panel -->
+              <div class="lg:col-span-9 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-purple-600/20 blur-3xl pointer-events-none"></div>
+
+                <!-- Tab 1: Play -->
+                <div id="tab-home" class="launcher-panel space-y-6">
+                  <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <span class="font-mono text-xs uppercase tracking-widest text-purple-400">Optimized Build</span>
+                      <h3 class="text-2xl sm:text-3xl font-bold text-white mt-1">Void Client 1.21.4</h3>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2">
+                      <span class="text-xs text-zinc-400">Avg FPS Gain:</span>
+                      <span class="font-mono text-sm font-bold text-emerald-400">+285%</span>
+                    </div>
+                  </div>
+
+                  <!-- Quick Status Cards -->
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+                      <div class="text-xs text-zinc-400 mb-1">Render Engine</div>
+                      <div class="font-semibold text-sm text-white">Sodium + Iris Native</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+                      <div class="text-xs text-zinc-400 mb-1">Allocated Memory</div>
+                      <div id="ram-display-card" class="font-mono font-semibold text-sm text-purple-300">4096 MB (4 GB)</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+                      <div class="text-xs text-zinc-400 mb-1">Active Cosmetic</div>
+                      <div id="cosmetic-display-card" class="font-semibold text-sm text-white">Nebula Void Wings</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tab 2: 3D Cosmetics -->
+                <div id="tab-cosmetics" class="launcher-panel hidden space-y-5">
+                  <div>
+                    <span class="font-mono text-xs uppercase tracking-widest text-purple-400">Wardrobe</span>
+                    <h3 class="text-2xl font-bold text-white mt-1">3D Player Cosmetics</h3>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button type="button" onclick="selectCosmetic('Nebula Void Wings', this)" class="cosmetic-choice p-4 rounded-2xl bg-purple-500/20 border border-purple-400/50 text-left transition-all">
+                      <div class="text-sm font-semibold text-white">Nebula Void Wings</div>
+                      <div class="text-xs text-purple-300 mt-1">Animated 3D Mesh</div>
+                    </button>
+                    <button type="button" onclick="selectCosmetic('Astral Vortex Cape', this)" class="cosmetic-choice p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-purple-400/30 text-left transition-all">
+                      <div class="text-sm font-semibold text-white">Astral Vortex Cape</div>
+                      <div class="text-xs text-zinc-400 mt-1">Physics-Driven Cloth</div>
+                    </button>
+                    <button type="button" onclick="selectCosmetic('Singularity Halo', this)" class="cosmetic-choice p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-purple-400/30 text-left transition-all">
+                      <div class="text-sm font-semibold text-white">Singularity Halo</div>
+                      <div class="text-xs text-zinc-400 mt-1">Particle Crown</div>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tab 3: RAM & JVM -->
+                <div id="tab-settings" class="launcher-panel hidden space-y-5">
+                  <div>
+                    <span class="font-mono text-xs uppercase tracking-widest text-purple-400">Performance Tuning</span>
+                    <h3 class="text-2xl font-bold text-white mt-1">Memory & JVM Flags</h3>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
+                    <div class="flex justify-between text-sm">
+                      <span class="text-zinc-300">Allocated RAM</span>
+                      <span id="ram-slider-label" class="font-mono font-semibold text-purple-400">4.0 GB</span>
+                    </div>
+                    <input id="ram-slider" type="range" min="2" max="12" step="1" value="4" oninput="updateRamSlider(this.value)"
+                           class="w-full accent-purple-500 cursor-pointer" />
+                    <p class="font-mono text-xs text-zinc-500">Flags: -XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20</p>
+                  </div>
+                </div>
+
+                <!-- Bottom Launch Bar inside Mockup -->
+                <div class="mt-8 pt-5 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div class="flex items-center gap-3 text-xs text-zinc-400">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>All integrity checks passed • Ready to launch</span>
+                  </div>
+                  <button type="button" id="simulate-launch-btn" onclick="simulateLaunch()"
+                          class="btn-void-primary w-full sm:w-auto px-7 py-3 rounded-xl font-bold text-sm tracking-wide text-white flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span id="simulate-launch-text">LAUNCH VOID</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEY FEATURES GRID -->
+    <section id="features" class="py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="font-mono text-xs uppercase tracking-widest text-purple-400 bg-purple-500/10 border border-purple-500/20 px-3 py-1 rounded-full">
+          Built For Speed
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-4 mb-4">
+          Everything You Need, Nothing You Don't
+        </h2>
+        <p class="text-zinc-400 text-sm sm:text-base">
+          Crafted from the ground up to maximize frame pacing, minimize input latency, and keep your screen clean.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Feature 1 -->
+        <div class="liquid-glass-card rounded-3xl p-7">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Maximum FPS Boost</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Deep rendering pipeline optimizations, smart chunk culling, and tuned garbage collection deliver buttery-smooth frame rates even in intense PvP fights.
+          </p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="liquid-glass-card rounded-3xl p-7">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Native Iris Shaders</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Drop your favorite shader packs straight into Void Client. Enjoy dynamic shadows and reflections out of the box without sacrificing frame stability.
+          </p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="liquid-glass-card rounded-3xl p-7">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Drag & Drop HUD Editor</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Customize Keystrokes, CPS, Armor status, Coordinates, and Potion timers with pixel-accurate grid snapping and clean liquid-glass overlays.
+          </p>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="liquid-glass-card rounded-3xl p-7">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">3D Player Cosmetics</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Stand out in every lobby with animated 3D wings, custom capes, and halos rendered smoothly with zero impact on surrounding player performance.
+          </p>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="liquid-glass-card rounded-3xl p-7">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Void Launcher & Auto-Updates</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Automatic Java 21 runtime setup, Microsoft authentication, and instant background updates pulled directly from our official GitHub Releases.
+          </p>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="liquid-glass-card rounded-3xl p-7">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Discord Rich Presence</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Clean live status integration displaying your active game mode, server status, and client version directly on your Discord profile.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE IN-GAME HUD PREVIEW SECTION -->
+    <section id="showcase" class="py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="liquid-glass rounded-3xl p-6 sm:p-10 border border-white/10">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 mb-8">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-purple-400">Interactive Sandbox</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Test the Void HUD Live</h2>
+            <p class="text-sm text-zinc-400 mt-1">Toggle individual modules below to preview how clean Void Client looks in-game.</p>
+          </div>
+
+          <!-- Interactive Module Toggle Pills -->
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="toggleHudModule('fps', this)" class="hud-toggle active px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 border border-purple-400/50 text-white transition-all">
+              FPS Counter: ON
+            </button>
+            <button type="button" onclick="toggleHudModule('keystrokes', this)" class="hud-toggle active px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 border border-purple-400/50 text-white transition-all">
+              Keystrokes: ON
+            </button>
+            <button type="button" onclick="toggleHudModule('sprint', this)" class="hud-toggle active px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 border border-purple-400/50 text-white transition-all">
+              ToggleSprint: ON
+            </button>
+            <button type="button" onclick="toggleHudModule('armor', this)" class="hud-toggle active px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 border border-purple-400/50 text-white transition-all">
+              Armor HUD: ON
+            </button>
+          </div>
+        </div>
+
+        <!-- Stylized Minecraft Viewport Card -->
+        <div class="relative rounded-2xl overflow-hidden border border-white/10 h-[360px] sm:h-[420px] bg-gradient-to-b from-[#130d24] via-[#1c1336] to-[#0a0912] select-none">
+          <!-- Stylized Horizon / Sky & Terrain Silhouette -->
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(168,85,247,0.28),transparent_60%)]"></div>
+          <div class="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#06060a] to-transparent"></div>
+          <!-- Subtle Voxel Horizon Blocks -->
+          <div class="absolute bottom-0 inset-x-0 h-20 opacity-30"
+               style="background-image: linear-gradient(90deg, rgba(139,92,246,0.25) 1px, transparent 1px), linear-gradient(rgba(139,92,246,0.25) 1px, transparent 1px); background-size: 32px 32px;">
+          </div>
+
+          <!-- Center Crosshair -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="relative w-5 h-5 flex items-center justify-center">
+              <div class="w-4 h-[2px] bg-white/90 shadow-[0_0_6px_rgba(0,0,0,0.9)]"></div>
+              <div class="h-4 w-[2px] bg-white/90 absolute shadow-[0_0_6px_rgba(0,0,0,0.9)]"></div>
+            </div>
+          </div>
+
+          <!-- HUD Element 1: Top-Left FPS & Coordinates -->
+          <div id="hud-fps" class="absolute top-4 left-4 transition-all duration-200">
+            <div class="bg-black/55 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 font-mono text-xs space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-purple-400 font-bold">VOID</span>
+                <span class="text-zinc-500">|</span>
+                <span id="live-fps-counter" class="text-white font-semibold">482 FPS</span>
+              </div>
+              <div class="text-[11px] text-zinc-400">XYZ: 142 / 74 / -318</div>
+            </div>
+          </div>
+
+          <!-- HUD Element 2: Top-Right Keystrokes -->
+          <div id="hud-keystrokes" class="absolute top-4 right-4 transition-all duration-200">
+            <div class="grid grid-cols-3 gap-1 w-28 font-mono text-xs font-bold text-center">
+              <div></div>
+              <div class="bg-purple-500/40 backdrop-blur-md border border-purple-300/40 rounded-lg py-2 text-white shadow-[0_0_12px_rgba(168,85,247,0.35)]">W</div>
+              <div></div>
+              <div class="bg-black/55 backdrop-blur-md border border-white/15 rounded-lg py-2 text-zinc-200">A</div>
+              <div class="bg-black/55 backdrop-blur-md border border-white/15 rounded-lg py-2 text-zinc-200">S</div>
+              <div class="bg-black/55 backdrop-blur-md border border-white/15 rounded-lg py-2 text-zinc-200">D</div>
+              <div class="col-span-3 bg-black/55 backdrop-blur-md border border-white/15 rounded-lg py-1.5 text-[10px] text-zinc-300 tracking-wider">
+                LMB • 14 CPS
+              </div>
+            </div>
+          </div>
+
+          <!-- HUD Element 3: Bottom-Left ToggleSprint -->
+          <div id="hud-sprint" class="absolute bottom-4 left-4 transition-all duration-200">
+            <div class="bg-black/55 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-1.5 font-mono text-xs text-zinc-200">
+              [Sprint <span class="text-purple-400 font-semibold">(Toggled)</span>]
+            </div>
+          </div>
+
+          <!-- HUD Element 4: Bottom-Right Armor Status -->
+          <div id="hud-armor" class="absolute bottom-4 right-4 transition-all duration-200">
+            <div class="bg-black/55 backdrop-blur-md border border-white/15 rounded-xl px-3 py-2 font-mono text-[11px] space-y-1 text-right">
+              <div class="text-purple-300">Helmet <span class="text-white font-semibold">100%</span></div>
+              <div class="text-purple-300">Chestplate <span class="text-white font-semibold">98%</span></div>
+              <div class="text-purple-300">Leggings <span class="text-white font-semibold">99%</span></div>
+              <div class="text-purple-300">Boots <span class="text-white font-semibold">100%</span></div>
+            </div>
+          </div>
+
+          <!-- Bottom Center Hotbar Visual -->
+          <div class="absolute bottom-4 left-1/2 -translate-x-1/2 hidden sm:flex items-center gap-1 bg-black/60 backdrop-blur-md border border-white/15 p-1 rounded-xl">
+            <div class="w-8 h-8 rounded-lg border-2 border-purple-400 bg-purple-500/20 flex items-center justify-center font-mono text-[10px] text-white">1</div>
+            <div class="w-8 h-8 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center font-mono text-[10px] text-zinc-500">2</div>
+            <div class="w-8 h-8 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center font-mono text-[10px] text-zinc-500">3</div>
+            <div class="w-8 h-8 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center font-mono text-[10px] text-zinc-500">4</div>
+            <div class="w-8 h-8 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center font-mono text-[10px] text-zinc-500">5</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ ACCORDION SECTION -->
+    <section id="faq" class="py-20 px-4 sm:px-6 max-w-3xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-purple-400 bg-purple-500/10 border border-purple-500/20 px-3 py-1 rounded-full">
+          Support & Info
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-4">
+          Frequently Asked Questions
+        </h2>
+      </div>
+
+      <div class="space-y-3.5" id="faq-container">
+        <!-- FAQ 1 -->
+        <div class="faq-item active liquid-glass rounded-2xl border border-white/[0.08] overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+            <span class="font-semibold text-base text-white">Is Void Client free to use?</span>
+            <svg class="faq-chevron w-5 h-5 text-zinc-400 shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-content">
+            <div class="faq-inner">
+              <p class="px-6 pb-5 text-sm text-zinc-400 leading-relaxed">
+                Yes! Void Client and the Void Launcher are completely free to download and use. All core FPS optimizations, HUD modules, and Iris shader support are included at zero cost.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-item liquid-glass rounded-2xl border border-white/[0.08] overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+            <span class="font-semibold text-base text-white">Which Minecraft versions are supported?</span>
+            <svg class="faq-chevron w-5 h-5 text-zinc-400 shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-content">
+            <div class="faq-inner">
+              <p class="px-6 pb-5 text-sm text-zinc-400 leading-relaxed">
+                Void Client targets modern Minecraft releases (such as 1.21.x) with full Fabric-compatible performance enhancements and built-in Java 21 provisioning handled automatically by the launcher.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-item liquid-glass rounded-2xl border border-white/[0.08] overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+            <span class="font-semibold text-base text-white">How do updates work?</span>
+            <svg class="faq-chevron w-5 h-5 text-zinc-400 shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-content">
+            <div class="faq-inner">
+              <p class="px-6 pb-5 text-sm text-zinc-400 leading-relaxed">
+                You never have to reinstall manually. Whenever you open the Void Launcher, it automatically checks our official GitHub Releases and updates both the launcher and client files seamlessly.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="faq-item liquid-glass rounded-2xl border border-white/[0.08] overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+            <span class="font-semibold text-base text-white">Can I use my own shaders and resource packs?</span>
+            <svg class="faq-chevron w-5 h-5 text-zinc-400 shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-content">
+            <div class="faq-inner">
+              <p class="px-6 pb-5 text-sm text-zinc-400 leading-relaxed">
+                Absolutely. Void Client includes native Iris shader integration and standard resource pack folders, letting you switch shaders on the fly directly from the video settings menu.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM DOWNLOAD CALLOUT BANNER -->
+    <section class="py-14 px-4 sm:px-6 max-w-5xl mx-auto">
+      <div class="liquid-glass rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden border border-purple-400/25">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(139,92,246,0.25),transparent_70%)] pointer-events-none"></div>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mb-3 relative z-10">
+          Ready to Step Into the Void?
+        </h2>
+        <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto mb-7 relative z-10">
+          Download the latest Void Launcher build and experience ultra-responsive Minecraft gameplay in seconds.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10">
+          <a href="https://github.com/C3OofTHEV01D/Void-Client/releases/latest" data-download-link
+             class="btn-void-primary w-full sm:w-auto rounded-2xl px-8 py-3.5 text-sm sm:text-base font-semibold text-white flex items-center justify-center gap-2.5">
+            <span>Download Now</span>
+            <span class="font-mono text-xs bg-white/15 px-2 py-0.5 rounded-md" id="footer-version-tag">Latest</span>
+          </a>
+          <a href="https://discord.gg/5KBxneTA3" target="_blank" rel="noopener noreferrer"
+             class="liquid-glass hover:bg-white/[0.08] w-full sm:w-auto rounded-2xl px-7 py-3.5 text-sm sm:text-base font-semibold text-zinc-200 transition-all">
+            Community Discord
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-white/[0.06] mt-12 py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-400/25 flex items-center justify-center">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+        </div>
+        <span class="font-bold text-sm tracking-wider text-white">VOID <span class="text-purple-400">CLIENT</span></span>
+      </div>
+
+      <div class="flex items-center gap-6 text-xs sm:text-sm text-zinc-400">
+        <a href="https://github.com/C3OofTHEV01D/Void-Client" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+          GitHub
+        </a>
+        <a href="https://github.com/C3OofTHEV01D/Void-Client/releases" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+          Releases
+        </a>
+        <a href="https://discord.gg/5KBxneTA3" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+          Discord
+        </a>
+      </div>
+
+      <p class="text-xs text-zinc-500 text-center sm:text-right">
+        Not affiliated with Mojang AB or Microsoft.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Vanilla JavaScript: GitHub Releases Integration & Interactive Previews -->
+  <script>
+    const GITHUB_REPO = 'C3OofTHEV01D/Void-Client';
+    const FALLBACK_RELEASE_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
+
+    /**
+     * Fetches the latest release from GitHub API and updates download links,
+     * version badges, file size, and release date dynamically.
+     */
+    async function fetchLatestVoidRelease() {
+      const badgeText = document.getElementById('release-badge-text');
+      const btnVersionTag = document.getElementById('btn-version-tag');
+      const footerVersionTag = document.getElementById('footer-version-tag');
+      const metaInfo = document.getElementById('release-meta-info');
+      const downloadLinks = document.querySelectorAll('[data-download-link]');
+
+      try {
+        const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
+          headers: { 'Accept': 'application/vnd.github.v3+json' }
+        });
+
+        if (!response.ok) {
+          throw new Error(`GitHub API returned status ${response.status}`);
+        }
+
+        const release = await response.json();
+        const tagName = release.tag_name || 'Latest';
+        const publishedDate = release.published_at
+          ? new Date(release.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+          : '';
+
+        // Look for an .exe installer asset first, then .msi/.zip, otherwise fallback to release page URL
+        let downloadUrl = release.html_url || FALLBACK_RELEASE_URL;
+        let assetSizeText = '';
+
+        if (Array.isArray(release.assets) && release.assets.length > 0) {
+          const exeAsset = release.assets.find(asset => asset.name.toLowerCase().endsWith('.exe'))
+                        || release.assets.find(asset => asset.name.toLowerCase().endsWith('.msi'))
+                        || release.assets[0];
+
+          if (exeAsset && exeAsset.browser_download_url) {
+            downloadUrl = exeAsset.browser_download_url;
+            if (exeAsset.size) {
+              const sizeMB = (exeAsset.size / (1024 * 1024)).toFixed(1);
+              assetSizeText = `${sizeMB} MB`;
+            }
+          }
+        }
+
+        // Update all download links on the page
+        downloadLinks.forEach(link => {
+          link.href = downloadUrl;
+        });
+
+        // Update version badges
+        if (badgeText) {
+          badgeText.textContent = `Latest Release • ${tagName}${publishedDate ? ' (' + publishedDate + ')' : ''}`;
+        }
+        if (btnVersionTag) btnVersionTag.textContent = tagName;
+        if (footerVersionTag) footerVersionTag.textContent = tagName;
+
+        // Update metadata line below primary button
+        if (metaInfo) {
+          const parts = ['Windows 10/11 (64-bit)'];
+          if (assetSizeText) parts.push(`Installer: ${assetSizeText}`);
+          if (publishedDate) parts.push(`Released ${publishedDate}`);
+          parts.push('Auto-Java 21');
+          metaInfo.textContent = parts.join(' • ');
+        }
+      } catch (err) {
+        // Graceful fallback if API rate-limited or repo has no published release yet
+        if (badgeText) {
+          badgeText.textContent = 'Official Release • Void Launcher';
+        }
+        downloadLinks.forEach(link => {
+          link.href = FALLBACK_RELEASE_URL;
+        });
+      }
+    }
+
+    // Launcher Preview Tab Switcher
+    function switchLauncherTab(tabName, buttonEl) {
+      document.querySelectorAll('.launcher-panel').forEach(panel => panel.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.launcher-tab').forEach(btn => {
+        btn.classList.remove('bg-purple-500/20', 'text-white', 'border-purple-400/30');
+        btn.classList.add('text-zinc-400', 'border-transparent');
+      });
+      buttonEl.classList.remove('text-zinc-400', 'border-transparent');
+      buttonEl.classList.add('bg-purple-500/20', 'text-white', 'border-purple-400/30');
+    }
+
+    // Cosmetic Preview Selector
+    function selectCosmetic(name, cardEl) {
+      const display = document.getElementById('cosmetic-display-card');
+      if (display) display.textContent = name;
+
+      document.querySelectorAll('.cosmetic-choice').forEach(card => {
+        card.classList.remove('bg-purple-500/20', 'border-purple-400/50');
+        card.classList.add('bg-white/[0.03]', 'border-white/[0.08]');
+      });
+      cardEl.classList.remove('bg-white/[0.03]', 'border-white/[0.08]');
+      cardEl.classList.add('bg-purple-500/20', 'border-purple-400/50');
+    }
+
+    // RAM Slider Interactive Update
+    function updateRamSlider(gbValue) {
+      const label = document.getElementById('ram-slider-label');
+      const card = document.getElementById('ram-display-card');
+      if (label) label.textContent = `${Number(gbValue).toFixed(1)} GB`;
+      if (card) card.textContent = `${gbValue * 1024} MB (${gbValue} GB)`;
+    }
+
+    // Simulate Launch Animation in Mockup
+    function simulateLaunch() {
+      const btnText = document.getElementById('simulate-launch-text');
+      if (!btnText || btnText.dataset.launching === 'true') return;
+
+      btnText.dataset.launching = 'true';
+      btnText.textContent = 'VERIFYING ASSETS...';
+      setTimeout(() => {
+        btnText.textContent = 'LAUNCHING 1.21.4...';
+      }, 700);
+      setTimeout(() => {
+        btnText.textContent = 'VOID RUNNING ✓';
+      }, 1500);
+      setTimeout(() => {
+        btnText.textContent = 'LAUNCH VOID';
+        btnText.dataset.launching = 'false';
+      }, 3200);
+    }
+
+    // Interactive HUD Module Toggle
+    function toggleHudModule(moduleId, btnEl) {
+      const hudEl = document.getElementById(`hud-${moduleId}`);
+      if (!hudEl) return;
+
+      const isActive = btnEl.classList.contains('active');
+      const baseLabel = btnEl.textContent.split(':')[0];
+
+      if (isActive) {
+        btnEl.classList.remove('active', 'bg-purple-500/25', 'border-purple-400/50', 'text-white');
+        btnEl.classList.add('bg-white/[0.03]', 'border-white/[0.08]', 'text-zinc-400');
+        btnEl.textContent = `${baseLabel}: OFF`;
+        hudEl.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+      } else {
+        btnEl.classList.add('active', 'bg-purple-500/25', 'border-purple-400/50', 'text-white');
+        btnEl.classList.remove('bg-white/[0.03]', 'border-white/[0.08]', 'text-zinc-400');
+        btnEl.textContent = `${baseLabel}: ON`;
+        hudEl.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+      }
+    }
+
+    // FAQ Accordion Toggle
+    function toggleFaq(buttonEl) {
+      const item = buttonEl.closest('.faq-item');
+      if (!item) return;
+      item.classList.toggle('active');
+    }
+
+    // Subtle live FPS jitter in HUD preview
+    function startLiveFpsTicker() {
+      const fpsEl = document.getElementById('live-fps-counter');
+      if (!fpsEl) return;
+      setInterval(() => {
+        const fps = 475 + Math.floor(Math.random() * 24);
+        fpsEl.textContent = `${fps} FPS`;
+      }, 1200);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchLatestVoidRelease();
+      startLiveFpsTicker();
+    });
+  </script>
+</body>
+</html>
